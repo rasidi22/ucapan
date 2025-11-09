@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Happy Birthday 💖</title>
+    <meta
+      name="description"
+      content="Ucapan ulang tahun sederhana dengan backsound dan kartu-kartu kata yang animatif."
+    />
+    <style>
+      :root {
+        --bg1: #fff5ec;
+        --bg2: #fde7f1;
+        --ink: #2b2b2b;
+        --accent: #eaa4bf;
+        --accent2: #c8b6ff;
+        --card: #ffffffcc;
+        --shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto,
+          Noto Sans, Helvetica, Arial;
+        color: var(--ink);
+        background: radial-gradient(
+            1200px 800px at 10% 10%,
+            var(--bg2),
+            transparent 60%
+          ),
+          radial-gradient(1200px 800px at 90% 20%, #fff0f5, transparent 60%),
+          linear-gradient(180deg, var(--bg1), #fff);
+        overflow-x: hidden;
+      }
+      header {
+        text-align: center;
+        padding: 40px 20px;
+      }
+      .title {
+        font-size: clamp(30px, 5vw, 50px);
+        font-weight: 800;
+      }
+      .shine {
+        background: linear-gradient(90deg, var(--accent), var(--accent2));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+      .subtitle {
+        opacity: 0.8;
+        margin-top: 8px;
+        font-size: clamp(14px, 2vw, 18px);
+      }
+      .grid {
+        display: grid;
+        gap: 16px;
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 0 20px;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      }
+      .card {
+        position: relative;
+        background: var(--card);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+        backdrop-filter: blur(6px);
+        transition: 0.4s;
+      }
+      .card:hover {
+        transform: translateY(-4px) scale(1.02);
+      }
+      .card h3 {
+        margin: 0 0 10px;
+      }
+      .card p {
+        margin: 0;
+      }
+      .btn {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        border: none;
+        color: #fff;
+        padding: 12px 24px;
+        border-radius: 999px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .controls {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+      }
+      canvas#confetti {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+      }
+      .hint {
+        font-size: 13px;
+        opacity: 0.7;
+        margin-top: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="Rayakan"></canvas>
+    <header>
+      <h1 class="title">
+        Happy Birthday, <span class="shine">Ratu Felisha</span> 🎂
+      </h1>
+      <p class="subtitle">
+        sehat selalu, panjang umur, dan kurang-kurangin begadangnya cantik 💐
+      </p>
+      <div class="controls">
+        <button class="btn" id="btnUnmute">🔊 Unmute</button>
+        <button class="btn" id="btnConfetti">🎉 Konfeti</button>
+      </div>
+      <div class="hint" id="hint">
+        Musik mencoba autoplay dalam keadaan mute. Sentuh tombol
+        <b>Unmute</b> sekali untuk mengaktifkan suara.
+      </div>
+    </header>
+
+    <audio
+      id="bgm"
+      src="audio/backsound.mp3"
+      loop
+      preload="auto"
+      autoplay
+      muted
+      playsinline
+    ></audio>
+
+    <main class="grid" id="cards"></main>
+
+    <script>
+      const MESSAGES = [
+        {
+          title: "Doa",
+          text: "Semoga sehat, bahagia, dan dimudahkan semua mimpimu.",
+        },
+        {
+          title: "Terima Kasih",
+          text: "Sudah jadi rumah ternyaman untuk pulang.",
+        },
+        {
+          title: "Kenangan",
+          text: "Dari tawa kecil sampai air mata, aku jagain semuanya.",
+        },
+        {
+          title: "Harapan",
+          text: "Semoga tahun ini penuh hal manis dan kejutan baik.",
+        },
+        {
+          title: "Janji",
+          text: "Aku tetap di sini, hari ini—besok—seterusnya.",
+        },
+        { title: "Kamu", text: "Adalah favoritku, dalam versi apapun dirimu." },
+      ];
+      const cardsEl = document.getElementById("cards");
+      MESSAGES.forEach((m, i) => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.style.animationDelay = `${i * 0.1}s`;
+        card.innerHTML = `<h3>${m.title}</h3><p>${m.text}</p>`;
+        cardsEl.appendChild(card);
+      });
+
+      const bgm = document.getElementById("bgm");
+      const btnUnmute = document.getElementById("btnUnmute");
+      const hint = document.getElementById("hint");
+      const DEFAULT_VOL = 0.7;
+
+      async function tryPlayMuted() {
+        try {
+          bgm.muted = true;
+          await bgm.play();
+        } catch (e) {
+          hint.textContent =
+            "Autoplay diblokir. Ketuk layar atau tombol Unmute untuk memulai musik.";
+        }
+      }
+
+      document.addEventListener("DOMContentLoaded", tryPlayMuted);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && bgm.paused) {
+          tryPlayMuted();
+        }
+      });
+
+      let unmuted = false;
+      function unmuteAndBoost() {
+        if (unmuted) return;
+        bgm.muted = false;
+        bgm.volume = DEFAULT_VOL;
+        bgm.play().catch(() => {});
+        unmuted = true;
+        hint.textContent = "Musik aktif.";
+        btnUnmute.textContent = "⏸️ Jeda/Putar";
+      }
+
+      ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+        window.addEventListener(evt, unmuteAndBoost, {
+          once: true,
+          passive: true,
+        });
+      });
+
+      btnUnmute.addEventListener("click", () => {
+        if (!unmuted) {
+          unmuteAndBoost();
+          return;
+        }
+        if (bgm.paused) {
+          bgm.play();
+          btnUnmute.textContent = "⏸️ Jeda/Putar";
+        } else {
+          bgm.pause();
+          btnUnmute.textContent = "▶️ Putar";
+        }
+      });
+
+      const ctx = document.getElementById("confetti").getContext("2d");
+      let conf = [];
+      function unleashConfetti() {
+        const w = innerWidth,
+          h = innerHeight;
+        for (let i = 0; i < 140; i++) {
+          conf.push({
+            x: Math.random() * w,
+            y: (Math.random() * h) / 2,
+            vx: -2 + Math.random() * 4,
+            vy: 2 + Math.random() * 3,
+            r: 2 + Math.random() * 3,
+            life: 220 + Math.random() * 120,
+          });
+        }
+      }
+      function loop() {
+        const c = ctx.canvas;
+        c.width = innerWidth;
+        c.height = innerHeight;
+        ctx.clearRect(0, 0, c.width, c.height);
+        conf.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.life--;
+          ctx.globalAlpha = p.life / 300;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, 2 * Math.PI);
+          ctx.fillStyle = `hsl(${Math.random() * 360},100%,70%)`;
+          ctx.fill();
+        });
+        conf = conf.filter((p) => p.life > 0);
+        requestAnimationFrame(loop);
+      }
+      loop();
+      document.getElementById("btnConfetti").onclick = unleashConfetti;
+      bgm.addEventListener(
+        "playing",
+        () => {
+          if (!unmuted) unleashConfetti();
+        },
+        { once: true }
+      );
+    </script>
+  </body>
+</html>
